@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>➕ Add New Employee</h2>
+    
+    <form method="POST" class="employee-form">
+        <div class="form-group">
+            <label for="emp_id">Employee ID *</label>
+            <input type="text" id="emp_id" name="emp_id" required placeholder="e.g., EMP001">
+        </div>
+
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required placeholder="e.g., John Doe">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="hours_worked">Hours Worked *</label>
+                <input type="number" id="hours_worked" name="hours_worked" step="0.01" min="0" required placeholder="160">
+            </div>
+
+            <div class="form-group">
+                <label for="hourly_rate">Hourly Rate (₹) *</label>
+                <input type="number" id="hourly_rate" name="hourly_rate" step="0.01" min="0" required placeholder="500">
+            </div>
+        </div>
+
+        <div class="preview-section" id="payPreview" style="display: none;">
+            <h3>📋 Preview</h3>
+            <div class="preview-grid">
+                <div class="preview-item">
+                    <span>Gross Pay:</span>
+                    <strong id="previewGross">₹0.00</strong>
+                </div>
+                <div class="preview-item">
+                    <span>Deductions (10%):</span>
+                    <strong id="previewDeductions">₹0.00</strong>
+                </div>
+                <div class="preview-item">
+                    <span>Net Pay:</span>
+                    <strong id="previewNet">₹0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Employee</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const hoursInput = document.getElementById('hours_worked');
+    const rateInput = document.getElementById('hourly_rate');
+    const previewSection = document.getElementById('payPreview');
+    const previewGross = document.getElementById('previewGross');
+    const previewDeductions = document.getElementById('previewDeductions');
+    const previewNet = document.getElementById('previewNet');
+
+    function calculatePreview() {
+        const hours = parseFloat(hoursInput.value) || 0;
+        const rate = parseFloat(rateInput.value) || 0;
+        
+        if (hours > 0 && rate > 0) {
+            const gross = hours * rate;
+            const deductions = gross * 0.10;
+            const net = gross - deductions;
+            
+            previewGross.textContent = `₹${gross.toFixed(2)}`;
+            previewDeductions.textContent = `₹${deductions.toFixed(2)}`;
+            previewNet.textContent = `₹${net.toFixed(2)}`;
+            previewSection.style.display = 'block';
+        } else {
+            previewSection.style.display = 'none';
+        }
+    }
+
+    hoursInput.addEventListener('input', calculatePreview);
+    rateInput.addEventListener('input', calculatePreview);
+</script>
+{% endblock %}

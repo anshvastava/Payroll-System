@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>📊 Dashboard Overview</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>Total Employees</h3>
+                <p class="stat-number">{{ total_employees }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <h3>Total Gross Pay</h3>
+                <p class="stat-number">₹{{ "%.2f"|format(total_gross_pay) }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">💵</div>
+            <div class="stat-content">
+                <h3>Total Net Pay</h3>
+                <p class="stat-number">₹{{ "%.2f"|format(total_net_pay) }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📉</div>
+            <div class="stat-content">
+                <h3>Total Deductions</h3>
+                <p class="stat-number">₹{{ "%.2f"|format(total_deductions) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-section">
+        <h3>🕒 Recent Additions</h3>
+        {% if recent_employees %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Hours</th>
+                    <th>Rate</th>
+                    <th>Net Pay</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in recent_employees %}
+                <tr>
+                    <td>{{ emp.emp_id }}</td>
+                    <td>{{ emp.name }}</td>
+                    <td>{{ "%.2f"|format(emp.hours_worked) }}</td>
+                    <td>₹{{ "%.2f"|format(emp.hourly_rate) }}</td>
+                    <td>₹{{ "%.2f"|format(emp.net_pay) }}</td>
+                    <td>{{ emp.date_created.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-data">No employees yet. <a href="{{ url_for('add_employee') }}">Add first employee</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

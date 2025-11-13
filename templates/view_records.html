@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Records{% endblock %}
+
+{% block content %}
+<div class="records-container">
+    <div class="records-header">
+        <h2>📋 All Employee Records</h2>
+        <input type="text" id="searchInput" placeholder="🔍 Search..." class="search-box">
+    </div>
+
+    {% if employees %}
+    <div class="table-responsive">
+        <table class="data-table" id="employeeTable">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Hours</th>
+                    <th>Rate</th>
+                    <th>Gross Pay</th>
+                    <th>Deductions</th>
+                    <th>Net Pay</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>{{ emp.emp_id }}</td>
+                    <td>{{ emp.name }}</td>
+                    <td>{{ "%.2f"|format(emp.hours_worked) }}</td>
+                    <td>₹{{ "%.2f"|format(emp.hourly_rate) }}</td>
+                    <td>₹{{ "%.2f"|format(emp.gross_pay) }}</td>
+                    <td>₹{{ "%.2f"|format(emp.deductions) }}</td>
+                    <td><strong>₹{{ "%.2f"|format(emp.net_pay) }}</strong></td>
+                    <td>{{ emp.date_created.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <button class="btn-icon" onclick="editEmployee({{ emp.id }})" title="Edit">✏️</button>
+                        <button class="btn-icon" onclick="deleteEmployee({{ emp.id }})" title="Delete">🗑️</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="no-data">No records. <a href="{{ url_for('add_employee') }}">Add first employee</a></p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#employeeTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    function deleteEmployee(id) {
+        if (confirm('Delete this employee?')) {
+            fetch(`/api/employee/${id}`, { method: 'DELETE' })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            });
+        }
+    }
+
+    function editEmployee(id) {
+        const hours = prompt('Enter new hours worked:');
+        const rate = prompt('Enter new hourly rate:');
+        
+        if (hours && rate) {
+            fetch(`/api/employee/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hours_worked: parseFloat(hours),
+                    hourly_rate: parseFloat(rate)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            });
+        }
+    }
+</script>
+{% endblock %}
